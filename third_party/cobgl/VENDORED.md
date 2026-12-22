@@ -1,7 +1,7 @@
 # cobgl (vendored)
 
 [cobgl](https://github.com/cobolverse/cobgl) compiles every game: `RULES.cbl`
-to JavaScript and `PICTURE.cbl` to a shader, in the player's browser. It is
+to JavaScript and `SCENE.cbl` to a shader, in the player's browser. It is
 two files with no dependencies, so it is vendored here and a game that works
 today keeps working.
 
