@@ -1,0 +1,124 @@
+      *> Unit tests for games/starter/RULES.cbl. Cases are TC-PUNCH-nnn
+      *> in specs/implemented/starter-game/TEST-CASES.md.
+       TESTSUITE "Starter Punch rules"
+       PROGRAM "../../games/starter/RULES.cbl"
+
+       BEFORE-EACH
+           INITIALIZE JAM-KEYS JAM-PANEL PUNCH CARD
+           SET PHASE-PLAY TO TRUE
+           MOVE 3 TO HEAD-STEP
+           MOVE 1 TO TARGET-COL
+
+       TESTCASE "TC-PUNCH-001 A starts a fresh game"
+           MOVE 2 TO PANEL-PHASE
+           MOVE 17 TO PANEL-SCORE
+           MOVE 3 TO MISSES
+           MOVE 250 TO HEAD-AT
+           MOVE 7 TO HEAD-STEP
+           MOVE 5 TO HIT-FLASH MISS-FLASH
+           MOVE 1 TO HOLE(1) HOLE(40)
+           MOVE 2 TO KEY-A
+           PERFORM WAIT-FOR-START
+           EXPECT PHASE-PLAY TO BE TRUE
+           EXPECT PANEL-SCORE TO BE 0
+           EXPECT MISSES TO BE 0
+           EXPECT HEAD-AT TO BE 0
+           EXPECT HEAD-STEP TO BE 3
+           EXPECT HIT-FLASH TO BE 0
+           EXPECT MISS-FLASH TO BE 0
+           EXPECT HOLE(1) TO BE 0
+           EXPECT HOLE(40) TO BE 0
+
+       TESTCASE "TC-PUNCH-002 waiting stirs the dice and starts nothing"
+           MOVE 0 TO PANEL-PHASE
+           MOVE 1 TO KEY-A
+           PERFORM WAIT-FOR-START
+           EXPECT PHASE-READY TO BE TRUE
+           EXPECT DICE TO BE 11213
+           PERFORM WAIT-FOR-START
+           EXPECT DICE TO BE 16136
+
+       TESTCASE "TC-PUNCH-003 the head turns round at both ends"
+           MOVE 396 TO HEAD-AT
+           PERFORM MOVE-HEAD
+           EXPECT HEAD-AT TO BE 399
+           EXPECT HEAD-STEP TO BE 3
+           PERFORM MOVE-HEAD
+           EXPECT HEAD-AT TO BE 399
+           EXPECT HEAD-STEP TO BE -3
+           MOVE 3 TO HEAD-AT
+           PERFORM MOVE-HEAD
+           EXPECT HEAD-AT TO BE 0
+           EXPECT HEAD-STEP TO BE -3
+           PERFORM MOVE-HEAD
+           EXPECT HEAD-AT TO BE 0
+           EXPECT HEAD-STEP TO BE 3
+
+       TESTCASE "TC-PUNCH-004 a hit makes a hole, a point and a note"
+           MOVE 59 TO HEAD-AT
+           MOVE 6 TO TARGET-COL
+           PERFORM PUNCH-CARD
+           EXPECT HOLE(6) TO BE 1
+           EXPECT PANEL-SCORE TO BE 1
+           EXPECT MISSES TO BE 0
+           EXPECT HIT-FLASH TO BE 15
+           EXPECT PANEL-PITCH TO BE 880
+           EXPECT PANEL-BEEP TO BE 60
+           EXPECT TARGET-COL TO BE 14
+
+       TESTCASE "TC-PUNCH-005 a miss costs a lamp, the third the game"
+           MOVE 60 TO HEAD-AT
+           MOVE 6 TO TARGET-COL
+           PERFORM PUNCH-CARD
+           EXPECT HOLE(7) TO BE 0
+           EXPECT PANEL-SCORE TO BE 0
+           EXPECT MISSES TO BE 1
+           EXPECT MISS-FLASH TO BE 30
+           EXPECT PANEL-PITCH TO BE 110
+           EXPECT PANEL-BEEP TO BE 200
+           PERFORM PUNCH-CARD
+           EXPECT PHASE-PLAY TO BE TRUE
+           PERFORM PUNCH-CARD
+           EXPECT PHASE-OVER TO BE TRUE
+
+       TESTCASE "TC-PUNCH-006 every fifth hole is faster, up to 9"
+           MOVE 4 TO PANEL-SCORE
+           PERFORM SPEED-UP
+           EXPECT HEAD-STEP TO BE 3
+           MOVE 5 TO PANEL-SCORE
+           PERFORM SPEED-UP
+           EXPECT HEAD-STEP TO BE 4
+           MOVE -8 TO HEAD-STEP
+           PERFORM SPEED-UP
+           EXPECT HEAD-STEP TO BE -9
+           PERFORM SPEED-UP
+           EXPECT HEAD-STEP TO BE -9
+           MOVE 9 TO HEAD-STEP
+           PERFORM SPEED-UP
+           EXPECT HEAD-STEP TO BE 9
+
+       TESTCASE "TC-PUNCH-007 the target is never already punched"
+           PERFORM VARYING SPOT FROM 1 BY 1 UNTIL SPOT > 40
+               MOVE 1 TO HOLE(SPOT)
+           END-PERFORM
+           MOVE 0 TO HOLE(5)
+           PERFORM PICK-TARGET
+           EXPECT TARGET-COL TO BE 5
+
+       TESTCASE "TC-PUNCH-008 forty holes feed a new card"
+           MOVE 39 TO PANEL-SCORE
+           MOVE 1 TO HOLE(2) HOLE(40)
+           PERFORM PUNCH-CARD
+           EXPECT PANEL-SCORE TO BE 40
+           EXPECT HOLE(1) TO BE 0
+           EXPECT HOLE(2) TO BE 0
+           EXPECT HOLE(40) TO BE 0
+
+       TESTCASE "TC-PUNCH-009 flashes fade to nothing and stay there"
+           MOVE 1 TO HIT-FLASH MISS-FLASH
+           PERFORM FADE-FLASHES
+           EXPECT HIT-FLASH TO BE 0
+           EXPECT MISS-FLASH TO BE 0
+           PERFORM FADE-FLASHES
+           EXPECT HIT-FLASH TO BE 0
+           EXPECT MISS-FLASH TO BE 0

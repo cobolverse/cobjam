@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My COBOL game</title>
+<link rel="stylesheet" href="player/cabinet.css">
+<style>
+  body { margin: 0 auto; max-width: 62rem; padding: 1.2rem; background: #12335f; color: #eef3fa; font: 1.05rem/1.5 system-ui, sans-serif; }
+  #said { white-space: pre-wrap; padding: .7rem 1rem; border-radius: 6px; background: #0c2446; }
+  #said.bad { background: #b3261e; }
+  #copy { font: inherit; padding: .5rem 1rem; }
+</style>
+<div id="cabinet"></div>
+<p id="said" role="status">Loading.</p>
+<p><button id="copy" type="button">Copy demo.txt</button> Your last game, as key presses.</p>
+<script type="module">
+// SPDX-License-Identifier: MIT
+// Your game, reloaded every time you save one of its files.
+import { Cabinet, fetchGame } from './player/cabinet.js';
+const said = document.querySelector('#said');
+const say = (text, bad) => { said.textContent = text; said.className = bad ? 'bad' : ''; };
+const wrong = e => say(e.line ? `${e.file}, line ${e.line}: ${e.message}` : e.message, true);
+let cabinet, before;
+async function look() {
+  try {
+    const files = await fetchGame('game/', 'copy/'), key = JSON.stringify(files);
+    if (key !== before) {
+      before = key;
+      if (cabinet) cabinet.load(files); else { cabinet = new Cabinet(document.querySelector('#cabinet'), files, { autoplay: false }); cabinet.onfail = wrong; }
+      document.title = files['game.json'].title;
+      say('Compiled. Save a file in game/ and it reloads.');
+    }
+  } catch (e) { document.querySelector('#cabinet').childElementCount && !cabinet && document.querySelector('#cabinet').replaceChildren(); wrong(e); }
+  setTimeout(look, 1000);
+}
+look();
+document.querySelector('#copy').onclick = async () => {
+  if (!cabinet || cabinet.recorder.ticks < 120) return say('Play for a few seconds first.');
+  await navigator.clipboard.writeText(cabinet.recorder.text()); say('Copied. Save it as game/demo.txt.');
+};
+</script>
