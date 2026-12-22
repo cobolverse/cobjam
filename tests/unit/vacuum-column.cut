@@ -1,0 +1,280 @@
+      *> Unit tests for games/vacuum-column/RULES.cbl. Cases are
+      *> TC-VAC-nnn in specs/implemented/vacuum-column/TEST-CASES.md.
+       TESTSUITE "Vacuum Column rules"
+       PROGRAM "../../games/vacuum-column/RULES.cbl"
+
+       BEFORE-EACH
+           INITIALIZE JAM-KEYS JAM-PANEL DRIVE TAPE-AHEAD
+           SET PHASE-PLAY TO TRUE
+           MOVE 5000 TO LOOP-L LOOP-R
+           MOVE 3 TO TAPES-LEFT
+           MOVE 1 TO REEL-NO TIMES-UP
+
+       TESTCASE "TC-VAC-001 A mounts the first reel of three tapes"
+           MOVE 2 TO PANEL-PHASE
+           MOVE 900 TO PANEL-SCORE
+           MOVE 1 TO TAPES-LEFT
+           MOVE 7 TO REEL-NO
+           MOVE 4 TO FAULT
+           MOVE 90 TO FAULT-TICKS
+           MOVE 2 TO KEY-A
+           PERFORM WAIT-FOR-START
+           EXPECT PHASE-PLAY TO BE TRUE
+           EXPECT PANEL-SCORE TO BE 0
+           EXPECT TAPES-LEFT TO BE 3
+           EXPECT REEL-NO TO BE 1
+           EXPECT FAULT TO BE 0
+           EXPECT FAULT-TICKS TO BE 0
+           EXPECT LOOP-L TO BE 5000
+           EXPECT LOOP-R TO BE 5000
+           EXPECT REST-LEFT TO BE 60
+           EXPECT FRAME-KIND(14) TO BE 0
+           EXPECT FRAME-KIND(15) NOT TO BE 0
+           EXPECT PANEL-PITCH TO BE 523
+           EXPECT PANEL-BEEP TO BE 150
+
+       TESTCASE "TC-VAC-002 a full reel is slower to start than an empty"
+           MOVE 1 TO KEY-LEFT KEY-RIGHT
+           PERFORM DRIVE-REELS
+           EXPECT REEL-L TO BE 3
+           EXPECT REEL-R TO BE 7
+           MOVE 0 TO REEL-L REEL-R
+           MOVE 159 TO FRAMES-DONE
+           PERFORM DRIVE-REELS
+           EXPECT REEL-L TO BE 6
+           EXPECT REEL-R TO BE 3
+
+       TESTCASE "TC-VAC-003 reels brake, and stay between 0 and 150"
+           MOVE 7 TO REEL-L REEL-R
+           PERFORM DRIVE-REELS
+           EXPECT REEL-L TO BE 2
+           EXPECT REEL-R TO BE 2
+           PERFORM DRIVE-REELS
+           EXPECT REEL-L TO BE 0
+           EXPECT REEL-R TO BE 0
+           MOVE 149 TO REEL-L REEL-R
+           MOVE 1 TO KEY-LEFT KEY-RIGHT
+           MOVE 3590 TO TURN-L TURN-R
+           PERFORM DRIVE-REELS
+           EXPECT REEL-L TO BE 150
+           EXPECT REEL-R TO BE 150
+           EXPECT TURN-L TO BE 65
+           EXPECT TURN-R TO BE 65
+
+       TESTCASE "TC-VAC-004 the head rests, then runs at the tape's speed"
+           MOVE 1 TO REST-LEFT FRAME-KIND(11)
+           PERFORM DRIVE-HEAD
+           EXPECT REST-LEFT TO BE 0
+           EXPECT HEAD-NOW TO BE 0
+           PERFORM DRIVE-HEAD
+           EXPECT HEAD-NOW TO BE 9
+           PERFORM DRIVE-HEAD 10 TIMES
+           EXPECT HEAD-NOW TO BE 38
+           MOVE 2 TO FRAME-KIND(11)
+           PERFORM DRIVE-HEAD 10 TIMES
+           EXPECT HEAD-NOW TO BE 76
+           MOVE 1 TO REST-LEFT
+           PERFORM DRIVE-HEAD
+           EXPECT HEAD-NOW TO BE 67
+
+       TESTCASE "TC-VAC-005 each reel is faster, up to the tenth"
+           MOVE 1 TO FRAME-KIND(11)
+           MOVE 2 TO REEL-NO
+           PERFORM CHOOSE-HEAD-SPEED
+           EXPECT HEAD-GOAL TO BE 42
+           MOVE 10 TO REEL-NO
+           PERFORM CHOOSE-HEAD-SPEED
+           EXPECT HEAD-GOAL TO BE 74
+           MOVE 11 TO REEL-NO
+           PERFORM CHOOSE-HEAD-SPEED
+           EXPECT HEAD-GOAL TO BE 74
+
+       TESTCASE "TC-VAC-006 tape the reels don't move, the loops do"
+           MOVE 40 TO HEAD-NOW
+           MOVE 10 TO REEL-L
+           MOVE 15 TO REEL-R
+           PERFORM MOVE-TAPE
+           EXPECT LOOP-L TO BE 4970
+           EXPECT LOOP-R TO BE 5025
+           EXPECT FRAME-PART TO BE 40
+           EXPECT FRAMES-DONE TO BE 0
+           MOVE 759 TO FRAME-PART
+           PERFORM MOVE-TAPE
+           EXPECT FRAME-PART TO BE 799
+           EXPECT FRAMES-DONE TO BE 0
+
+       TESTCASE "TC-VAC-007 a frame scores its kind times the lamps"
+           MOVE 2 TO FRAME-KIND(11) FRAME-KIND(12)
+           MOVE 3 TO TIMES-UP
+           MOVE 9 TO RUN-LEFT
+           MOVE 760 TO FRAME-PART
+           MOVE 40 TO HEAD-NOW
+           PERFORM MOVE-TAPE
+           EXPECT PANEL-SCORE TO BE 6
+           EXPECT FRAMES-DONE TO BE 1
+           EXPECT FRAME-PART TO BE 0
+           EXPECT RUN-LEFT TO BE 8
+           EXPECT REST-LEFT TO BE 0
+
+       TESTCASE "TC-VAC-008 the head stops after a block"
+           MOVE 1 TO FRAME-KIND(11)
+           MOVE 9 TO RUN-LEFT
+           PERFORM READ-ONE-FRAME
+           EXPECT REST-LEFT TO BE 33
+           MOVE 0 TO REST-LEFT
+           PERFORM READ-ONE-FRAME
+           EXPECT REST-LEFT TO BE 0
+
+       TESTCASE "TC-VAC-009 frame 160 pays 50 and mounts the next reel"
+           MOVE 159 TO FRAMES-DONE
+           MOVE 100 TO PANEL-SCORE
+           MOVE 9 TO RUN-LEFT
+           MOVE 9000 TO LOOP-L
+           PERFORM READ-ONE-FRAME
+           EXPECT PANEL-SCORE TO BE 150
+           EXPECT REEL-NO TO BE 2
+           EXPECT FRAMES-DONE TO BE 0
+           EXPECT LOOP-L TO BE 5000
+
+       TESTCASE "TC-VAC-010 gaps are 3 frames, blocks 5 to 16"
+           MOVE 1 TO RUN-KIND
+           PERFORM START-NEW-RUN
+           EXPECT RUN-KIND TO BE 0
+           EXPECT RUN-LEFT TO BE 3
+           PERFORM START-NEW-RUN
+           EXPECT RUN-KIND NOT TO BE 0
+           EXPECT RUN-LEFT TO BE 13
+
+       TESTCASE "TC-VAC-011 three seconds in the green light a lamp"
+           MOVE 3000 TO LOOP-L
+           MOVE 7000 TO LOOP-R
+           MOVE 178 TO GREEN-TICKS
+           PERFORM JUDGE-LOOPS
+           EXPECT TIMES-UP TO BE 1
+           PERFORM JUDGE-LOOPS
+           EXPECT TIMES-UP TO BE 2
+           MOVE 719 TO GREEN-TICKS
+           PERFORM JUDGE-LOOPS 2 TIMES
+           EXPECT GREEN-TICKS TO BE 720
+           EXPECT TIMES-UP TO BE 5
+           MOVE 2999 TO LOOP-L
+           PERFORM JUDGE-LOOPS
+           EXPECT GREEN-TICKS TO BE 0
+           EXPECT TIMES-UP TO BE 1
+           MOVE 3000 TO LOOP-L
+           MOVE 7001 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT GREEN-TICKS TO BE 0
+           MOVE 2999 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT GREEN-TICKS TO BE 0
+           MOVE 7000 TO LOOP-L LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT GREEN-TICKS TO BE 1
+           MOVE 7001 TO LOOP-L
+           PERFORM JUDGE-LOOPS
+           EXPECT GREEN-TICKS TO BE 0
+           MOVE 3000 TO LOOP-L LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT GREEN-TICKS TO BE 1
+
+       TESTCASE "TC-VAC-012 each way to lose a tape has its number"
+           MOVE 1 TO LOOP-L
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 0
+           MOVE 9999 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 0
+           MOVE 9999 TO LOOP-L
+           MOVE 1 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 0
+           MOVE 0 TO LOOP-L
+           MOVE 5000 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 1
+           EXPECT TAPES-LEFT TO BE 2
+           EXPECT FAULT-TICKS TO BE 90
+           EXPECT PANEL-PITCH TO BE 98
+           EXPECT PANEL-BEEP TO BE 500
+           MOVE 0 TO FAULT
+           MOVE 10000 TO LOOP-L
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 2
+           EXPECT PHASE-PLAY TO BE TRUE
+           MOVE 0 TO FAULT
+           MOVE 5000 TO LOOP-L
+           MOVE 0 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 3
+           EXPECT PHASE-OVER TO BE TRUE
+           MOVE 0 TO FAULT
+           MOVE 2 TO TAPES-LEFT
+           MOVE 10000 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 4
+
+       TESTCASE "TC-VAC-013 loops stop at the ends of their columns"
+           MOVE -40 TO LOOP-L
+           MOVE 10040 TO LOOP-R
+           PERFORM LOSE-A-TAPE
+           EXPECT LOOP-L TO BE 0
+           EXPECT LOOP-R TO BE 10000
+           MOVE 10040 TO LOOP-L
+           MOVE -40 TO LOOP-R
+           PERFORM LOSE-A-TAPE
+           EXPECT LOOP-L TO BE 10000
+           EXPECT LOOP-R TO BE 0
+
+       TESTCASE "TC-VAC-014 a new tape is threaded after the pause"
+           MOVE 1 TO FAULT
+           MOVE 2 TO FAULT-TICKS
+           MOVE 0 TO LOOP-L
+           MOVE 100 TO FRAMES-DONE
+           MOVE 4 TO TIMES-UP
+           PERFORM THREAD-NEW-TAPE
+           EXPECT FAULT TO BE 1
+           EXPECT LOOP-L TO BE 0
+           PERFORM THREAD-NEW-TAPE
+           EXPECT FAULT TO BE 0
+           EXPECT LOOP-L TO BE 5000
+           EXPECT TIMES-UP TO BE 1
+           EXPECT FRAMES-DONE TO BE 100
+
+       TESTCASE "TC-VAC-015 a chirp near either end while tape moves"
+           MOVE 40 TO HEAD-NOW
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 0
+           MOVE 1799 TO LOOP-L
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-PITCH TO BE 988
+           EXPECT PANEL-BEEP TO BE 40
+           MOVE 0 TO PANEL-BEEP
+           MOVE 1800 TO LOOP-L LOOP-R
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 0
+           MOVE 1799 TO LOOP-R
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 40
+           MOVE 0 TO PANEL-BEEP
+           MOVE 8200 TO LOOP-L LOOP-R
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 0
+           MOVE 8201 TO LOOP-R
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-PITCH TO BE 247
+           EXPECT PANEL-BEEP TO BE 40
+           MOVE 0 TO PANEL-BEEP
+           MOVE 8200 TO LOOP-R
+           MOVE 8201 TO LOOP-L
+           MOVE 439 TO FRAME-PART
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 40
+           MOVE 0 TO PANEL-BEEP
+           MOVE 440 TO FRAME-PART
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 0
+           MOVE 0 TO FRAME-PART
+           MOVE 1 TO FAULT
+           PERFORM WARN-OPERATOR
+           EXPECT PANEL-BEEP TO BE 0

@@ -1,0 +1,103 @@
+# The one interface for humans, agents and CI. `make help` lists it.
+# Every target an agent needs is also in project.yaml (commands), and CI
+# runs these same targets, so "passes locally" and "passes in CI" agree.
+
+PYTHON   ?= python3
+# GnuCOBOL's default C flags repeat -D_FORTIFY_SOURCE and gcc warns about it.
+export COB_CFLAGS ?= -pipe
+
+.DEFAULT_GOAL := help
+.PHONY: help setup build test test-fast unit golden golden-write jam games play new-game lint format \
+        format-check check-architecture check-project check-specs \
+        check-standard check-workflows check-tools docs mutation \
+        validate eval-list eval-selfcheck report clean update-cutlass \
+        sync-agents site
+
+help: ## list the targets
+	@grep -hE '^[a-z-]+( [a-z-]+)*:.*## ' $(MAKEFILE_LIST) | \
+	  awk -F':.*## ' '{printf "  make %-22s %s\n", $$1, $$2}'
+
+setup: ## check the toolchain, install what's missing (idempotent)
+	@scripts/setup.sh
+
+build: site ## compile every game and build the gallery into build/site
+
+test: ## every test suite: unit, golden, jam, games
+	@scripts/test.sh
+
+test-fast: ## unit and golden: what mutation runs
+	@scripts/test.sh unit golden
+
+unit golden jam: ## one suite
+	@scripts/test.sh $@
+
+games: ## is a game ready for the gallery? all of them, or make games GAME=name
+	@GAME="$(GAME)" scripts/test.sh games
+
+golden-write: ## save how the demos play now, after changing a game on purpose
+	@node jam/golden.mjs --write
+
+new-game: ## start an entry from the starter: make new-game GAME=my-game
+	@scripts/new-game.sh "$(GAME)"
+
+play: site ## build the gallery and serve it on http://localhost:8000
+	@echo "play: open http://localhost:8000"
+	@$(PYTHON) -m http.server -d build/site 8000
+
+lint: ## COBOL lint (layout, style, cobc -Werror) and the repo checks
+	@scripts/lint.sh
+
+format: ## rewrite sources into the house format
+	@$(PYTHON) tools/cobol_fmt.py
+
+format-check: ## fail if make format would change anything
+	@$(PYTHON) tools/cobol_fmt.py --check
+
+check-project: ## project.yaml matches its schema and the tree
+	@$(PYTHON) tools/project.py
+
+check-architecture: ## the COPY/CALL graph obeys project.yaml
+	@mkdir -p build
+	@$(PYTHON) tools/check_architecture.py --json build/architecture.json
+
+check-specs: ## every spec test case has a test
+	@$(PYTHON) tools/check_specs.py
+
+check-standard: ## the repo meets STANDARD.md (standard.yaml)
+	@$(PYTHON) tools/check_standard.py
+
+check-workflows: ## actions pinned to SHAs, least-privilege permissions
+	@$(PYTHON) tools/check_workflows.py
+
+check-tools: ## the checks' own tests
+	@$(PYTHON) -m unittest discover -s tools/tests -t . -q
+
+docs: ## regenerate generated docs (docs/architecture.mmd)
+	@$(PYTHON) tools/check_architecture.py --write-docs
+
+sync-agents: ## regenerate .claude/skills and .claude/agents from their sources
+	@$(PYTHON) tools/sync_agents.py
+
+mutation: ## mutation testing of the kit's own RULES; fails under quality.mutation.min_score
+	@$(PYTHON) tools/mutate.py
+
+site: ## the gallery and the starter kit, in build/site
+	@node jam/build.mjs
+
+validate: ## every required check, in CI's order; run before every PR
+	@scripts/validate.sh
+
+eval-list: ## the agent evaluation tasks
+	@$(PYTHON) tools/eval.py list
+
+eval-selfcheck: ## each eval fails before its fix and passes after it
+	@$(PYTHON) tools/eval.py selfcheck
+
+report: ## write an agent run report: make report AGENT=... MODEL=... TASK=...
+	@$(PYTHON) tools/agent_report.py write
+
+update-cutlass: ## re-vendor cutlass at its newest commit
+	@scripts/update-cutlass.sh
+
+clean: ## remove build output
+	rm -rf build

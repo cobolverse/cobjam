@@ -1,0 +1,7 @@
+# Mutants that cannot change behaviour, so no test can kill them.
+# tools/mutate.py doesn't count these. Format: the key that
+# `tools/mutate.py --list` prints (file:PARAGRAPH:operator:new text), then
+# " # " and why it is equivalent. Review every entry like code: an entry that
+# hides a real gap is a bug.
+games/starter/RULES.cbl:SPEED-UP:ROR:IF HEAD-STEP >= 0 # HEAD-STEP is never 0 in a game: it starts at 3 and only grows or changes sign
+games/vacuum-column/RULES.cbl:DRIVE-HEAD:ROR:IF HEAD-NOW <= HEAD-GOAL # when they are equal, MIN(goal, now + 9) and MAX(goal, now - 9) are both the goal

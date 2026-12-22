@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobjam: write a game in COBOL</title>
+<meta name="description" content="A game jam for games written in COBOL. Play the gallery, edit any game as you play it, and start yours from the kit.">
+<meta property="og:title" content="cobjam: write a game in COBOL">
+<meta property="og:description" content="Play the gallery, edit any game as you play it, and start yours from the kit.">
+<meta property="og:image" content="https://cobolverse.github.io/cobjam/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="player/cabinet.css">
+<body data-copy="copy/">
+<nav class="top wrap">
+  <a class="name" href="./">cobjam</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#enter">Enter a game</a>
+  <a href="https://github.com/cobolverse/cobjam">GitHub</a>
+</nav>
+<main>
+  <section class="hero wrap">
+    <div class="say">
+      <h1>Write a game in COBOL</h1>
+      <p class="lead">cobjam is a game jam where every game is two COBOL programs. One keeps the rules, 60 times a second. The other draws the screen on your graphics card, once for every pixel.</p>
+      <p class="actions"><a class="button" href="cobjam-starter.zip" download>Get the starter kit</a> <a href="games/starter/">or change one here</a></p>
+    </div>
+    <div>
+      <div id="hero" data-game="games/{{HERO}}/"></div>
+      <p class="what"><a href="games/{{HERO}}/">{{HERO_TITLE}}</a>. {{HERO_BLURB}}</p>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div class="wrap">
+      <h2>Gallery</h2>
+      <p>Every game's page has its COBOL beside it. Edit it and the game changes as you type.</p>
+      <ul class="cards">
+{{CARDS}}
+        <li class="card"><div class="yours"><h3>Your game</h3><p>{{COUNT}} No closing date is set.</p><a href="#enter">How to enter</a></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="plate" id="how">
+    <div class="wrap">
+      <h2>Two programs and a copybook</h2>
+      <p><a href="https://github.com/cobolverse/cobgl">cobgl</a> compiles both in the browser when the page loads, in a few milliseconds. This is from the starter kit's own game.</p>
+      <div class="pair">
+        <div>
+          <h3>RULES.cbl</h3>
+          <p>The cabinet fills in which keys are down and CALLs it 60 times a second. It changes the numbers in your copybook.</p>
+          <pre tabindex="0"><code>{{RULES_SAMPLE}}</code></pre>
+        </div>
+        <div>
+          <h3>SCENE.cbl</h3>
+          <p>Reads the same numbers. Your graphics card CALLs it for each pixel, and it answers with a colour.</p>
+          <pre tabindex="0"><code>{{SCENE_SAMPLE}}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="enter wrap" id="enter">
+    <h2>Enter a game</h2>
+    <div class="cols">
+      <div>
+        <ol>
+          <li>Unzip <a href="cobjam-starter.zip" download>the starter kit</a>, run this in its folder and open <code>localhost:8000</code>. The page reloads your game each time you save.
+            <pre tabindex="0"><code>python3 -m http.server</code></pre></li>
+          <li>Change <code>RULES.cbl</code>, <code>SCENE.cbl</code> and <code>STATE.cpy</code> until it's yours. The kit's README has every field and drawing paragraph.</li>
+          <li>Play a good round, then choose <b>Copy demo.txt</b> and save it. The gallery plays that when nobody else is.</li>
+          <li>Fork <a href="https://github.com/cobolverse/cobjam">cobolverse/cobjam</a>, put your files in <code>games/your-game/</code> and open a pull request. When it's merged, the gallery has it.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>The rules</h3>
+        <ul>
+          <li>It's your own game: not a copy of an existing one, and nothing in it that you can't share.</li>
+          <li>The game is COBOL. No JavaScript, no images, no sound files.</li>
+          <li>It plays the same everywhere. The check runs your demo and a minute of random keys through cobgl and GnuCOBOL, and every shared number has to match after every tick.</li>
+          <li>You choose its license, and say so in <code>game.json</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Part of <a href="https://cobolverse.github.io/">cobolverse</a>. The kit is MIT licensed; each game has its author's license.</div></footer>
+<script type="module" src="home.js"></script>

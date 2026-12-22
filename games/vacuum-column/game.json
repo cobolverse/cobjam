@@ -1,0 +1,9 @@
+{
+  "title": "Vacuum Column",
+  "author": "iladin",
+  "kind": "example",
+  "blurb": "You are the reel motors of a 1960s tape drive. The head pulls tape in fits and starts, the reels are too heavy to follow, and a loop hangs in each column to make up the difference. Keep both loops off the floor and off the ceiling.",
+  "controls": { "LEFT": "Feed tape from the left reel", "RIGHT": "Take tape up on the right reel", "A": "Start" },
+  "license": "MIT",
+  "copybooks": ["STATE"]
+}

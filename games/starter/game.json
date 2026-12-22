@@ -1,0 +1,9 @@
+{
+  "title": "Starter Punch",
+  "author": "iladin",
+  "kind": "starter",
+  "blurb": "The starter kit's own game, about 130 lines of rules. The punch head runs back and forth; hit the lit column to punch it. Three misses and you're out.",
+  "controls": { "A": "Punch" },
+  "license": "MIT",
+  "copybooks": ["STATE"]
+}

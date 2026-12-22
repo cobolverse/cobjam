@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}, a game in COBOL</title>
+<meta name="description" content="{{BLURB}}">
+<meta property="og:title" content="{{TITLE}}, a game in COBOL">
+<meta property="og:description" content="{{BLURB}}">
+<meta property="og:image" content="https://cobolverse.github.io/cobjam/og.jpg">
+<link rel="icon" href="../../icon.svg">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../player/cabinet.css">
+<nav class="top wrap">
+  <a class="name" href="../../">cobjam</a>
+  <a href="../../#gallery">Gallery</a>
+  <a href="../../#enter">Enter a game</a>
+  <a href="https://github.com/cobolverse/cobjam/tree/main/games/{{NAME}}">GitHub</a>
+</nav>
+<main class="table wrap">
+  <div class="left">
+    <h1>{{TITLE}}</h1>
+    <div id="cabinet"></div>
+    <ul class="keys">{{KEYS}}</ul>
+    <p>{{BLURB}}</p>
+    <p class="by">By <a href="https://github.com/{{AUTHOR}}">{{AUTHOR}}</a>. License: {{LICENSE}}.</p>
+  </div>
+  <section class="source" aria-label="Source">
+    <div class="tabs" role="tablist"></div>
+    <div class="sheet"><pre class="numbers" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="COBOL source"></textarea></div>
+    <p class="verdict" role="status">Edit it. The game changes as you type.</p>
+    <p class="actions">
+      <button class="button" type="button" id="download">Download this version</button>
+      <button class="link" type="button" id="demo">Copy demo.txt</button>
+      <button class="link" type="button" id="undo" hidden>Undo my changes</button>
+    </p>
+  </section>
+</main>
+<script type="module" src="../../game.js"></script>
