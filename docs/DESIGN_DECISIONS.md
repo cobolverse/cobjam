@@ -99,3 +99,11 @@ fetched from another host. Node runs the checks without npm.
 Specs, unit tests and run reports are for the kit, which many games depend on. A
 game depends on nothing but itself, so an entry needs the check and a person's
 review.
+
+## ADR-012: No coverage job
+
+**Status:** accepted, 2026-12-22; supersedes the cobcov half of ADR-004
+
+cob_template measures coverage with cobcov, which needs cobol2rust to compile the
+program. cobol2rust refuses `FUNCTION MOD`, and writing the games around that
+would make the starter harder to read. Bring the job back when cobol2rust has it.

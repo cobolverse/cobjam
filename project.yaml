@@ -96,8 +96,6 @@ quality:
     targets: [games/starter/RULES.cbl, games/vacuum-column/RULES.cbl]
     min_score: 0.95              # killed / (killed + survived)
     test_command: make test-fast
-  coverage:
-    min_lines: 90                # cobcov, in CI (needs Rust; optional locally)
 
 specs:
   root: specs

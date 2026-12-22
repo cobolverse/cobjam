@@ -10,8 +10,8 @@ Four kinds of tests, plus a check that the tests are any good.
 | Games | `games/` | `make games` | every game is ready for the gallery |
 | Mutation | the kit games' RULES | `make mutation` | unit and golden fail when the code is wrong |
 
-`make test` runs the first four; CI also runs mutation and coverage. Entries
-need only `make games`.
+`make test` runs the first four; CI also runs mutation. Entries need only
+`make games`.
 
 ## Unit tests (cutlass)
 
@@ -71,9 +71,9 @@ names it, or a test names a case no spec defines.
 
 ## Coverage
 
-`make coverage` (cobcov) reports line, branch and paragraph coverage and fails
-under `quality.coverage.min_lines`. Coverage is a floor, not the goal:
-mutation testing is the stronger check.
+Not measured. cobcov builds programs with cobol2rust, which has no
+`FUNCTION MOD` yet, and every game rolls dice with it (ADR-012). Mutation testing
+is the stronger check in any case: a line no test runs has mutants that survive.
 
 ## Rules
 

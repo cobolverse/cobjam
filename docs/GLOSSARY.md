@@ -12,8 +12,6 @@
 **cobgl.** cobolverse's COBOL to GLSL and JavaScript compiler
 (`third_party/cobgl`).
 
-**cobcov.** cobolverse's COBOL coverage tool.
-
 **Component.** A directory of code with declared dependencies, in
 `project.yaml: architecture.components`.
 

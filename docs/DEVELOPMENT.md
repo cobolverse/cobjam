@@ -49,17 +49,6 @@ with `cobc -debug` (runtime bounds checks), `cobc -ftrace -ftraceall` with
 `python3 third_party/cutlass/cutlass.py tests/unit/starter.cut --emit` shows the program
 a test suite really runs.
 
-## Coverage
-
-```sh
-git clone https://github.com/cobolverse/cobcov ../cobcov
-git clone https://github.com/cobolverse/cobol2rust ../cobol2rust
-git clone https://github.com/cobolverse/cobfront ../cobfront && (cd ../cobfront && cargo build --release)
-make coverage
-```
-
-Needs Rust. CI's coverage job does this for you on every PR.
-
 ## Branches, commits, PRs
 
 - Work on a branch; `main` only changes through PRs (the ruleset enforces it).

@@ -9,7 +9,7 @@ export COB_CFLAGS ?= -pipe
 .DEFAULT_GOAL := help
 .PHONY: help setup build test test-fast unit golden golden-write jam games play new-game lint format \
         format-check check-architecture check-project check-specs \
-        check-standard check-workflows check-tools docs mutation coverage \
+        check-standard check-workflows check-tools docs mutation \
         validate eval-list eval-selfcheck report clean update-cutlass \
         sync-agents site
 
@@ -80,9 +80,6 @@ sync-agents: ## regenerate .claude/skills and .claude/agents from their sources
 
 mutation: ## mutation testing of the kit's own RULES; fails under quality.mutation.min_score
 	@$(PYTHON) tools/mutate.py
-
-coverage: ## line coverage with cobcov (needs Rust and cobol2rust; CI has them)
-	@scripts/coverage.sh
 
 site: ## the gallery and the starter kit, in build/site
 	@node jam/build.mjs
