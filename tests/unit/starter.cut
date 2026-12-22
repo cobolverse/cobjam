@@ -93,8 +93,11 @@
            EXPECT HEAD-STEP TO BE -9
            PERFORM SPEED-UP
            EXPECT HEAD-STEP TO BE -9
-           MOVE 9 TO HEAD-STEP
+           MOVE 1 TO HEAD-STEP
            PERFORM SPEED-UP
+           EXPECT HEAD-STEP TO BE 2
+           MOVE 8 TO HEAD-STEP
+           PERFORM SPEED-UP 2 TIMES
            EXPECT HEAD-STEP TO BE 9
 
        TESTCASE "TC-PUNCH-007 the target is never already punched"
@@ -104,6 +107,10 @@
            MOVE 0 TO HOLE(5)
            PERFORM PICK-TARGET
            EXPECT TARGET-COL TO BE 5
+           MOVE 1 TO HOLE(5)
+           MOVE 0 TO HOLE(40)
+           PERFORM PICK-TARGET
+           EXPECT TARGET-COL TO BE 40
 
        TESTCASE "TC-PUNCH-008 forty holes feed a new card"
            MOVE 39 TO PANEL-SCORE

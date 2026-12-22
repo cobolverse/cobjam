@@ -98,6 +98,10 @@
            EXPECT LOOP-R TO BE 5025
            EXPECT FRAME-PART TO BE 40
            EXPECT FRAMES-DONE TO BE 0
+           MOVE 759 TO FRAME-PART
+           PERFORM MOVE-TAPE
+           EXPECT FRAME-PART TO BE 799
+           EXPECT FRAMES-DONE TO BE 0
 
        TESTCASE "TC-VAC-007 a frame scores its kind times the lamps"
            MOVE 2 TO FRAME-KIND(11) FRAME-KIND(12)
@@ -181,6 +185,10 @@
            MOVE 9999 TO LOOP-R
            PERFORM JUDGE-LOOPS
            EXPECT FAULT TO BE 0
+           MOVE 9999 TO LOOP-L
+           MOVE 1 TO LOOP-R
+           PERFORM JUDGE-LOOPS
+           EXPECT FAULT TO BE 0
            MOVE 0 TO LOOP-L
            MOVE 5000 TO LOOP-R
            PERFORM JUDGE-LOOPS
@@ -223,12 +231,14 @@
            MOVE 2 TO FAULT-TICKS
            MOVE 0 TO LOOP-L
            MOVE 100 TO FRAMES-DONE
+           MOVE 4 TO TIMES-UP
            PERFORM THREAD-NEW-TAPE
            EXPECT FAULT TO BE 1
            EXPECT LOOP-L TO BE 0
            PERFORM THREAD-NEW-TAPE
            EXPECT FAULT TO BE 0
            EXPECT LOOP-L TO BE 5000
+           EXPECT TIMES-UP TO BE 1
            EXPECT FRAMES-DONE TO BE 100
 
        TESTCASE "TC-VAC-015 a chirp near either end while tape moves"

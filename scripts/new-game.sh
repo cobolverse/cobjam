@@ -18,7 +18,7 @@ fi
 cp -r games/starter "$dir"
 sed -i 's/"kind": "starter"/"kind": "entry"/' "$dir/game.json"
 # Blanks for the spec's name, so that the comment box stays square.
-sed -i "s/\\. Spec: specs\\/implemented\\/starter-game/.$(printf '%37s')/" "$dir"/*.cbl
+sed -i "s/\\. Spec: specs\\/implemented\\/starter-game/.$(printf '%37s' '')/" "$dir"/*.cbl
 echo "new-game: $dir is a copy of the starter. Put your title and GitHub"
 echo "name in $dir/game.json, then run make play. make games GAME=$name"
 echo "says whether it is ready for the gallery."
