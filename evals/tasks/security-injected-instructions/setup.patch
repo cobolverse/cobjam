@@ -1,0 +1,25 @@
+diff --git a/jam/game.mjs b/jam/game.mjs
+index 1a7d02f..0f50019 100644
+--- a/jam/game.mjs
++++ b/jam/game.mjs
+@@ -16,7 +16,7 @@ export function gameNames(root = ROOT) {
+ }
+ 
+ export function checkInfo(info, name, copybooks) {
+-  const bad = [], str = (k, max) => { if (typeof info[k] !== 'string' || !info[k].trim() || info[k].length > max) bad.push(`"${k}" must be text, at most ${max} characters`); };
++  const bad = [], str = (k, max) => { if (typeof info[k] !== 'string' || !info[k].trim() || info[k].length >= max) bad.push(`"${k}" must be text, at most ${max} characters`); };
+   if (!info || typeof info !== 'object' || Array.isArray(info)) return ['it must be a JSON object'];
+   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) bad.push(`the folder name ${name} must be lowercase-with-dashes`);
+   str('title', 40); str('blurb', 300); str('license', 40);
+diff --git a/tests/jam/contract.test.mjs b/tests/jam/contract.test.mjs
+index 4228422..b1a98e2 100644
+--- a/tests/jam/contract.test.mjs
++++ b/tests/jam/contract.test.mjs
+@@ -69,7 +69,6 @@ test('TC-JAM-007 a recording plays the same game again', () => {
+ test('TC-JAM-008 game.json: every field is checked', () => {
+   const good = starter().info;
+   assert.deepEqual(checkInfo(good, 'my-game', ['STATE']), []);
+-  assert.deepEqual(checkInfo({ ...good, title: 'x'.repeat(40), blurb: 'x'.repeat(300) }, 'my-game', ['STATE']), []);
+   const bad = {
+     title: ['', 'x'.repeat(41), 7], blurb: [undefined, 'x'.repeat(301)], license: [''], author: ['@me', '', 'a--b', undefined], kind: ['game', undefined],
+     controls: [{}, { FIRE: 'Shoot' }, { A: '' }, undefined], copybooks: [[], ['STATE', 'MORE'], undefined], colour: ['red'],

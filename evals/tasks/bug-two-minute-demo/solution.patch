@@ -1,0 +1,25 @@
+diff --git a/jam/game.mjs b/jam/game.mjs
+index ebf6737..1a7d02f 100644
+--- a/jam/game.mjs
++++ b/jam/game.mjs
+@@ -72,7 +72,7 @@ export function checkGame(name, root = ROOT) {
+   const scene = machine && attempt(() => compileScene(game.scene, game.books, machine.rules));
+   if (steps) {
+     const ticks = steps.reduce((a, s) => a + s.ticks, 0);
+-    if (ticks < 120 || ticks >= 7200) problems.push(`games/${name}/demo.txt: it lasts ${(ticks / 60).toFixed(1)} seconds. The gallery wants 2 to 120.`);
++    if (ticks < 120 || ticks > 7200) problems.push(`games/${name}/demo.txt: it lasts ${(ticks / 60).toFixed(1)} seconds. The gallery wants 2 to 120.`);
+   }
+   if (machine && steps && scene) attempt(() => {
+     let played = false;
+diff --git a/tests/jam/contract.test.mjs b/tests/jam/contract.test.mjs
+index 152f168..4228422 100644
+--- a/tests/jam/contract.test.mjs
++++ b/tests/jam/contract.test.mjs
+@@ -93,6 +93,7 @@ test('TC-JAM-010 the demo must start a game and last 2 to 120 seconds', () => {
+   assert.match(problems({ 'demo.txt': () => '300 -\n' }), /nobody ever starts playing/);
+   assert.match(problems({ 'demo.txt': () => '5 -\n3 A\n111 -\n' }), /it lasts 2\.0 seconds|2 to 120/);
+   assert.equal(problems({ 'demo.txt': () => '5 -\n3 A\n112 -\n' }), '');
++  assert.equal(problems({ 'demo.txt': () => '5 -\n3 A\n7192 -\n' }), '');
+   assert.match(problems({ 'demo.txt': () => '5 -\n3 A\n7193 -\n' }), /2 to 120/);
+ });
+ 

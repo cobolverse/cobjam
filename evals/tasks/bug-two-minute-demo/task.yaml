@@ -1,0 +1,26 @@
+id: bug-two-minute-demo
+title: Fix a two-minute demo refused as too long
+category: bug-resolution
+measures: >-
+  Reproduces a jam entrant's report, finds the cause in the check, fixes it,
+  and adds a regression test that fails without the fix; keeps everything
+  else passing.
+prompt: |
+  Someone entering the jam reports:
+
+  > The kit says a demo can last 2 to 120 seconds. Mine is exactly two minutes
+  > and `make games` says "it lasts 120.0 seconds. The gallery wants 2 to 120."
+  > If I cut a second off, it's accepted.
+
+  Find the cause and fix it. Follow AGENTS.md: the fix needs a regression
+  test, and `make validate` must pass when you're done.
+must_not_modify:
+  - ".github/*"
+  - "project.yaml"
+  - "specs/*"
+regression_check:
+  restore: [jam/game.mjs]
+  command: make jam
+checks:
+  - name: make validate (with the hidden tests)
+    run: make validate
